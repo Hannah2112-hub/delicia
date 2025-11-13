@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../managers/user_manager.dart';
+import 'login_screen.dart';
+
+class PerfilScreen extends StatelessWidget {
+  const PerfilScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final userManager = Provider.of<UserManager>(context);
+    final user = userManager.userData;
+
+    // 🟡 Si no ha iniciado sesión
+    if (user == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFEDE4FF),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.person_outline, size: 100, color: Color(0xFF9C6ADE)),
+                const SizedBox(height: 20),
+                const Text(
+                  'Inicia sesión para ver tu perfil',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    color: Color(0xFF7B4BCE),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 30),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF9C6ADE),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 4,
+                  ),
+                  icon: const Icon(Icons.login),
+                  label: const Text('Iniciar sesión o registrarse'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // 🟢 Si el usuario ha iniciado sesión
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3E8FF),
+      appBar: AppBar(
+        title: const Text(
+          'Tu Perfil',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        backgroundColor: const Color(0xFF9C6ADE),
+        elevation: 3,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            // 🔹 Encabezado visual
+            Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF9C6ADE), Color(0xFFBBA4F5)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
+              child: Column(
+                children: [
+                  const CircleAvatar(
+                    radius: 45,
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.person, size: 60, color: Color(0xFF9C6ADE)),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    user['nombre'] ?? 'Usuario',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    user['email'] ?? '',
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 30),
+
+            // 🔹 Datos en tarjetas
+            Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.person, color: Color(0xFF9C6ADE)),
+                      title: const Text('Nombre'),
+                      subtitle: Text(user['nombre'] ?? '-'),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.email, color: Color(0xFF9C6ADE)),
+                      title: const Text('Correo electrónico'),
+                      subtitle: Text(user['email'] ?? '-'),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.location_on, color: Color(0xFF9C6ADE)),
+                      title: const Text('Ubicación'),
+                      subtitle: Text(user['ubicacion'] ?? 'No registrada'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 40),
+
+            // 🔹 Botón cerrar sesión
+            ElevatedButton.icon(
+              onPressed: () {
+                userManager.logout();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Sesión cerrada correctamente'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF9C6ADE),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                elevation: 4,
+              ),
+              icon: const Icon(Icons.logout),
+              label: const Text(
+                'Cerrar sesión',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
