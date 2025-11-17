@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/product.dart'; 
 import '../data/sample_data.dart';
 import '../managers/cart_manager.dart';
 import '../managers/user_manager.dart';
@@ -15,7 +16,7 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
-  late final items;
+  late List<Product> items;
 
   @override
   void initState() {
@@ -65,7 +66,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       backgroundColor: Colors.white,
                       child: Text(
                         cart.rawItems.values.fold<int>(0, (a, b) => a + b).toString(),
-                        style: const TextStyle(fontSize: 10, color: Color(0xFF9C6ADE)),
+                        style: const TextStyle(
+                          fontSize: 10, 
+                          color: Color(0xFF9C6ADE),
+                        ),
                       ),
                     ),
                   ),

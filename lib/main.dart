@@ -9,6 +9,7 @@ import 'screens/splash_screen.dart';
 import 'screens/home_page.dart';
 import 'screens/cart_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/admin_login_screen.dart'; 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +29,7 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => CartManager()),
-        ChangeNotifierProvider(create: (_) => UserManager()), // 👈 Añadido
+        ChangeNotifierProvider(create: (_) => UserManager()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -42,6 +43,7 @@ class MyApp extends StatelessWidget {
           HomePage.routeName: (_) => const HomePage(),
           '/cart': (_) => const CartScreen(),
           '/login': (_) => const LoginScreen(),
+          '/admin-login': (_) => const AdminLoginScreen(), // 👈 AÑADE ESTA RUTA
         },
       ),
     );

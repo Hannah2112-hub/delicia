@@ -33,6 +33,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         }).toList(),
         'total': widget.cart.totalAmount,
         'metodo_pago': _selectedMethod,
+        'estado': 'pendiente',
         'timestamp': FieldValue.serverTimestamp(),
       };
 

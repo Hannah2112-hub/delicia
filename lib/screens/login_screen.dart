@@ -45,7 +45,14 @@ class _LoginScreenState extends State<LoginScreen> {
       if (snapshot.docs.isEmpty) {
         setState(() => _error = 'Correo o contraseña incorrectos');
       } else {
-        final userData = snapshot.docs.first.data();
+        final userDoc = snapshot.docs.first;
+
+        // 🔥 AQUI SE ARREGLA
+        final userData = {
+          'id': userDoc.id,
+          ...userDoc.data(),
+        };
+
         Provider.of<UserManager>(context, listen: false).login(userData);
         _navigateAfterAuth();
       }
@@ -55,6 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _isLoading = false);
     }
   }
+
 
   Future<void> _register() async {
     final name = _nameCtrl.text.trim();
