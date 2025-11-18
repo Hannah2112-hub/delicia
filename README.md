@@ -10,3 +10,9 @@ Pizarro Pacheco, Angie: 72291590@continental.edu.pe
 
 Ricaldi Solis, Maylon: 72699993@continental.edu.pe
 
+Credenciales de empleado:
+
+ususario: admin@delicia.com
+
+contraseña: delicia123
+
