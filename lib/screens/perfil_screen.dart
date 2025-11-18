@@ -13,7 +13,7 @@ class PerfilScreen extends StatelessWidget {
     final userManager = Provider.of<UserManager>(context);
     final user = userManager.userData;
 
-    // 🟡 Si no ha iniciado sesión
+    // 🟡 Usuario NO autenticado
     if (user == null) {
       return Scaffold(
         backgroundColor: const Color(0xFFEDE4FF),
@@ -38,7 +38,6 @@ class PerfilScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 30),
 
-                // 👇 BOTÓN PRINCIPAL - CLIENTE
                 ElevatedButton.icon(
                   onPressed: () {
                     Navigator.of(context).push(
@@ -60,7 +59,6 @@ class PerfilScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // 👇 BOTÓN NUEVO - EMPLEADO
                 OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(context).push(
@@ -103,7 +101,7 @@ class PerfilScreen extends StatelessWidget {
       );
     }
 
-    // 🟢 Si el usuario ha iniciado sesión
+    // 🟢 Usuario autenticado
     return Scaffold(
       backgroundColor: const Color(0xFFF3E8FF),
       appBar: AppBar(
@@ -118,7 +116,6 @@ class PerfilScreen extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            // 🔹 Encabezado visual
             Container(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
@@ -185,6 +182,7 @@ class PerfilScreen extends StatelessWidget {
 
             const SizedBox(height: 30),
 
+            // 🔹 Datos del usuario
             Card(
               elevation: 3,
               shape: RoundedRectangleBorder(
@@ -222,6 +220,7 @@ class PerfilScreen extends StatelessWidget {
               ),
             ),
 
+            // 🔹 Panel del empleado (solo empleados)
             if (user['rol'] == 'admin' || user['esEmpleado'] == true) ...[
               const SizedBox(height: 20),
               Card(
@@ -239,8 +238,7 @@ class PerfilScreen extends StatelessWidget {
                           'Panel de Empleado',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        subtitle:
-                            Text('Acceso a gestión de pedidos'),
+                        subtitle: Text('Acceso a gestión de pedidos'),
                       ),
                       const SizedBox(height: 10),
 
@@ -261,44 +259,45 @@ class PerfilScreen extends StatelessWidget {
               ),
             ],
 
-            const SizedBox(height: 20),
+            // 🔹 Historial solo para CLIENTES
+            if (!(user['rol'] == 'admin' || user['esEmpleado'] == true)) ...[
+              const SizedBox(height: 20),
+              Card(
+                elevation: 3,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+                child: ListTile(
+                  leading:
+                      const Icon(Icons.history, color: Color(0xFF9C6ADE)),
+                  title: const Text("Historial de pedidos"),
+                  subtitle: const Text("Mira tus pedidos anteriores"),
+                  onTap: () {
+                    final email = user['email'];
 
-            // 🔹 HISTORIAL DE PEDIDOS (CORREGIDO)
-            Card(
-              elevation: 3,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              child: ListTile(
-                leading:
-                    const Icon(Icons.history, color: Color(0xFF9C6ADE)),
-                title: const Text("Historial de pedidos"),
-                subtitle: const Text("Mira tus pedidos anteriores"),
-                onTap: () {
-                  final email = user['email'];
+                    if (email == null || email.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text(
+                                "Error: no se encontró el correo del usuario")),
+                      );
+                      return;
+                    }
 
-                  if (email == null || email.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(
-                              "Error: no se encontró el correo del usuario")),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            HistorialPedidosScreen(userEmail: email),
+                      ),
                     );
-                    return;
-                  }
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          HistorialPedidosScreen(userEmail: email),
-                    ),
-                  );
-                },
+                  },
+                ),
               ),
-            ),
+            ],
 
             const SizedBox(height: 40),
 
-            // 🔹 Botón cerrar sesión
+            // 🔹 Cerrar sesión
             ElevatedButton.icon(
               onPressed: () {
                 userManager.logout();
@@ -322,8 +321,7 @@ class PerfilScreen extends StatelessWidget {
               icon: const Icon(Icons.logout),
               label: const Text(
                 'Cerrar sesión',
-                style:
-                    TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ],
